@@ -140,9 +140,17 @@ class Lead(models.Model):
 
     vehicle = models.ForeignKey(
         Vehicle,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="leads",
         verbose_name="Veículo",
+    )
+    vehicle_snapshot = models.CharField(
+        "Veículo (Registro)",
+        max_length=200,
+        blank=True,
+        help_text="Nome do veículo salvo no momento do contato (mantido mesmo se o anúncio for excluído).",
     )
     name = models.CharField("Nome do Cliente", max_length=100)
     phone = models.CharField("WhatsApp / Telefone", max_length=25)
@@ -166,5 +174,11 @@ class Lead(models.Model):
         verbose_name_plural = "Interessados (Leads)"
         ordering = ["-created_at"]
 
+    def save(self, *args, **kwargs):
+        if self.vehicle and not self.vehicle_snapshot:
+            self.vehicle_snapshot = str(self.vehicle)
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.name} - {self.vehicle}"
+        vehicle_label = self.vehicle_snapshot or (str(self.vehicle) if self.vehicle else "Veículo removido")
+        return f"{self.name} - {vehicle_label}"

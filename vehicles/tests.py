@@ -2,7 +2,9 @@ import io
 import tempfile
 from urllib.parse import unquote
 
+from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.db import connection
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
@@ -72,14 +74,47 @@ class VehicleViewsTests(TestCase):
 
     def test_lead_corta_campos_longos_e_corrige_intencao_invalida(self):
         vehicle = make_vehicle(self.brand)
+        long_valid_phone = "+55 (81) 9 9999-9999" + (" " * 30)
         self.client.post(
             f"/veiculos/{vehicle.slug}/",
-            {"name": "A" * 500, "phone": "9" * 500, "intent": "qualquer-coisa"},
+            {"name": "A" * 500, "phone": long_valid_phone, "intent": "qualquer-coisa"},
         )
         lead = Lead.objects.get()
         self.assertEqual(len(lead.name), 100)
-        self.assertEqual(len(lead.phone), 25)
+        self.assertLessEqual(len(lead.phone), 25)
         self.assertEqual(lead.intent, Lead.IntentChoices.INTEREST)
+
+    def test_telefone_invalido_e_anti_spam(self):
+        vehicle = make_vehicle(self.brand)
+        url = f"/veiculos/{vehicle.slug}/"
+
+        # Telefone curto demais não cria lead
+        resp_bad = self.client.post(url, {"name": "Ana", "phone": "123", "intent": "interesse"})
+        self.assertEqual(resp_bad.status_code, 200)
+        self.assertEqual(Lead.objects.count(), 0)
+
+        # Primeiro envio válido passa
+        resp_ok = self.client.post(url, {"name": "Ana", "phone": "81999999999", "intent": "interesse"})
+        self.assertEqual(resp_ok.status_code, 302)
+        self.assertEqual(Lead.objects.count(), 1)
+
+        # Segundo envio imediato é bloqueado pelo cooldown
+        resp_spam = self.client.post(url, {"name": "Ana", "phone": "81999999999", "intent": "interesse"})
+        self.assertEqual(resp_spam.status_code, 200)
+        self.assertEqual(Lead.objects.count(), 1)
+
+    def test_lead_sobrevive_a_exclusao_do_veiculo(self):
+        vehicle = make_vehicle(self.brand)
+        lead = Lead.objects.create(vehicle=vehicle, name="Carlos", phone="81988887777")
+        vehicle.delete()
+        lead.refresh_from_db()
+        self.assertIsNone(lead.vehicle)
+        self.assertEqual(lead.vehicle_snapshot, "Toyota Corolla 2020/2020")
+
+    def test_setup_lojista_cria_grupo(self):
+        call_command("setup_lojista")
+        group = Group.objects.get(name="Lojista")
+        self.assertGreater(group.permissions.count(), 0)
 
     def test_busca_nao_injeta_html(self):
         response = self.client.get("/veiculos/", {"q": "<script>alert(1)</script>"})

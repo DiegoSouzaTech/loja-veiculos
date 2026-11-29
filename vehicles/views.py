@@ -1,8 +1,12 @@
+import re
+import time
 from urllib.parse import quote
 from django.conf import settings
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import number_format
 from .models import Brand, Lead, Vehicle
+
+LEAD_COOLDOWN_SECONDS = 120
 
 
 def vehicle_list(request):
@@ -37,6 +41,8 @@ def vehicle_detail(request, slug):
         slug=slug,
     )
     is_available = vehicle.status == Vehicle.StatusChoices.AVAILABLE
+    form_error = ""
+    form_values = {"name": "", "phone": "", "intent": Lead.IntentChoices.INTEREST}
 
     if request.method == "POST" and is_available:
         name = request.POST.get("name", "").strip()[:100]
@@ -45,13 +51,29 @@ def vehicle_detail(request, slug):
         if intent not in Lead.IntentChoices.values:
             intent = Lead.IntentChoices.INTEREST
 
-        if name and phone:
+        form_values = {"name": name, "phone": phone, "intent": intent}
+        digits = re.sub(r"\D", "", phone)
+
+        session_key = f"lead_sent_{vehicle.pk}"
+        last_sent = request.session.get(session_key, 0)
+        now = time.time()
+
+        if not name or len(name) < 2:
+            form_error = "Por favor, informe seu nome completo."
+        elif len(digits) < 10 or len(digits) > 13:
+            form_error = "Informe um WhatsApp válido com DDD (ex.: 81 99999-9999)."
+        elif now - last_sent < LEAD_COOLDOWN_SECONDS:
+            form_error = "Você já enviou uma solicitação para este veículo há instantes. Aguarde 2 minutos ou chame no botão flutuante do WhatsApp."
+        else:
             lead = Lead.objects.create(
                 vehicle=vehicle,
+                vehicle_snapshot=str(vehicle),
                 name=name,
                 phone=phone,
                 intent=intent,
             )
+            request.session[session_key] = now
+
             if settings.WHATSAPP_NUMBER:
                 intent_label = lead.get_intent_display()
                 preco = number_format(vehicle.price, decimal_pos=2, force_grouping=True)
@@ -71,5 +93,7 @@ def vehicle_detail(request, slug):
         "is_available": is_available,
         "intent_choices": Lead.IntentChoices.choices,
         "whatsapp_number": settings.WHATSAPP_NUMBER,
+        "form_error": form_error,
+        "form_values": form_values,
     }
     return render(request, "vehicles/vehicle_detail.html", context)
