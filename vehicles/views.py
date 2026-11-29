@@ -1,8 +1,8 @@
 from urllib.parse import quote
 from django.conf import settings
 from django.shortcuts import get_object_or_404, redirect, render
-from .models import Brand, Lead, Vehicle
 from django.utils.formats import number_format
+from .models import Brand, Lead, Vehicle
 
 
 def vehicle_list(request):
@@ -36,14 +36,14 @@ def vehicle_detail(request, slug):
         Vehicle.objects.select_related("brand").prefetch_related("photos"),
         slug=slug,
     )
+    is_available = vehicle.status == Vehicle.StatusChoices.AVAILABLE
 
-    if request.method == "POST" and vehicle.status == Vehicle.StatusChoices.AVAILABLE:
+    if request.method == "POST" and is_available:
         name = request.POST.get("name", "").strip()[:100]
         phone = request.POST.get("phone", "").strip()[:25]
-        intent = request.POST.get("intent", Lead.IntentChoices.FINANCING)
-        valid_intents = {choice[0] for choice in Lead.IntentChoices.choices}
-        if intent not in valid_intents:
-            intent = Lead.IntentChoices.FINANCING
+        intent = request.POST.get("intent", "")
+        if intent not in Lead.IntentChoices.values:
+            intent = Lead.IntentChoices.INTEREST
 
         if name and phone:
             lead = Lead.objects.create(
@@ -52,19 +52,23 @@ def vehicle_detail(request, slug):
                 phone=phone,
                 intent=intent,
             )
-            intent_label = dict(Lead.IntentChoices.choices).get(intent, intent)
-            preco = number_format(vehicle.price, decimal_pos=2, force_grouping=True)
-            message = (
-                f"Olá! Me chamo *{lead.name}*. "
-                f"Vi o *{vehicle}* (R$ {preco}) no site da *{settings.SITE_NAME}*: "
-                f"{request.build_absolute_uri()} "
-                f"e gostaria de falar sobre: _{intent_label}_."
-            )
-            whatsapp_url = f"https://wa.me/{settings.WHATSAPP_NUMBER}?text={quote(message)}"
-            return redirect(whatsapp_url)
+            if settings.WHATSAPP_NUMBER:
+                intent_label = lead.get_intent_display()
+                preco = number_format(vehicle.price, decimal_pos=2, force_grouping=True)
+                vehicle_url = request.build_absolute_uri(request.path)
+                message = (
+                    f"Olá! Me chamo *{lead.name}*. "
+                    f"Vi o *{vehicle}* (R$ {preco}) no site da *{settings.SITE_NAME}*: "
+                    f"{vehicle_url} "
+                    f"e gostaria de falar sobre: _{intent_label}_."
+                )
+                whatsapp_url = f"https://wa.me/{settings.WHATSAPP_NUMBER}?text={quote(message)}"
+                return redirect(whatsapp_url)
+            return redirect("vehicles:detail", slug=vehicle.slug)
 
     context = {
         "vehicle": vehicle,
+        "is_available": is_available,
         "intent_choices": Lead.IntentChoices.choices,
         "whatsapp_number": settings.WHATSAPP_NUMBER,
     }

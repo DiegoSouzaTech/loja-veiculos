@@ -51,7 +51,7 @@
         <div class="lg:col-span-5 vehicle-card p-6 sm:p-8 lg:sticky lg:top-24">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold uppercase tracking-widest text-brand-accent">{{ vehicle.brand.name }}</span>
-                {% if vehicle.status == "disponivel" %}
+                {% if is_available %}
                     <span class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-2.5 py-0.5 rounded-full">
                         Disponível
                     </span>
@@ -108,11 +108,7 @@
 
             <!-- Formulário de Interesse + WhatsApp -->
             <div class="pt-4 border-t border-white/10">
-                {% if vehicle.status != "disponivel" %}
-                    <div class="text-center text-sm font-semibold text-amber-300 surface-pill py-4 px-4 rounded-xl">
-                        Este veículo não está mais disponível para negociação ({{ vehicle.get_status_display|lower }}).
-                    </div>
-                {% elif whatsapp_number %}
+                {% if whatsapp_number and is_available %}
                     <form method="post" class="space-y-3">
                         {% csrf_token %}
                         <p class="text-sm font-extrabold text-brand-primary">Negocie direto com um consultor</p>
@@ -147,6 +143,11 @@
                             <span>Continuar no WhatsApp</span>
                         </button>
                     </form>
+                {% elif not is_available %}
+                    <div class="text-center text-sm font-semibold text-amber-300 surface-pill py-4 px-4 rounded-xl">
+                        Este veículo está {{ vehicle.get_status_display|lower }}.
+                        <a href="{% url 'vehicles:list' %}" class="text-brand-accent font-bold hover:underline block mt-1">Ver outros veículos</a>
+                    </div>
                 {% else %}
                     <div class="text-center text-xs text-muted surface-pill py-3 rounded-lg">
                         Configure WHATSAPP_NUMBER no .env para ativar o contato.
