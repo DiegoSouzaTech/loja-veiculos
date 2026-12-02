@@ -25,7 +25,7 @@ def vehicle_list(request):
         vehicles = vehicles.filter(brand__slug=brand_slug)
 
     if query:
-        for term in query.split():
+        for term in query.split()[:6]:
             vehicles = vehicles.filter(
                 Q(brand__name__icontains=term)
                 | Q(model__icontains=term)
@@ -49,6 +49,10 @@ def vehicle_detail(request, slug):
     is_available = vehicle.status == Vehicle.StatusChoices.AVAILABLE
     form_error = ""
     form_values = {"name": "", "phone": "", "intent": Lead.IntentChoices.INTEREST}
+
+    photos = list(vehicle.photos.all())
+    cover_photo = next((p for p in photos if p.is_cover), photos[0] if photos else None)
+    og_image_url = request.build_absolute_uri(cover_photo.image.url) if cover_photo else ""
 
     if request.method == "POST" and is_available:
         name = request.POST.get("name", "").strip()[:100]
@@ -101,5 +105,6 @@ def vehicle_detail(request, slug):
         "whatsapp_number": settings.WHATSAPP_NUMBER,
         "form_error": form_error,
         "form_values": form_values,
+        "og_image_url": og_image_url,
     }
     return render(request, "vehicles/vehicle_detail.html", context)

@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 
 import dj_database_url
@@ -46,9 +47,14 @@ SITE_SUBTITLE = os.getenv("SITE_SUBTITLE", "Seminovos & Novos")
 SITE_LOGO_URL = os.getenv("SITE_LOGO_URL", "")
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "")
 
-# Identidade visual e informações locais
-BRAND_ACCENT = os.getenv("BRAND_ACCENT", "#f97316")
-BRAND_ACCENT_HOVER = os.getenv("BRAND_ACCENT_HOVER", "#ea580c")
+
+def _valid_hex_color(value: str, fallback: str) -> str:
+    cleaned = (value or "").strip()
+    return cleaned if re.match(r"^#[0-9a-fA-F]{6}$", cleaned) else fallback
+
+
+BRAND_ACCENT = _valid_hex_color(os.getenv("BRAND_ACCENT", ""), "#f97316")
+BRAND_ACCENT_HOVER = _valid_hex_color(os.getenv("BRAND_ACCENT_HOVER", ""), "#ea580c")
 SITE_CITY = os.getenv("SITE_CITY", "Recife, PE")
 HOURS_WEEKDAYS = os.getenv("HOURS_WEEKDAYS", "Seg a Sex: 08h às 18h")
 HOURS_SATURDAY = os.getenv("HOURS_SATURDAY", "Sábado: 08h às 13h")

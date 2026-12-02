@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 
 {% block title %}{{ vehicle }} | {{ site_name }}{% endblock %}
+{% block meta_description %}{{ vehicle }} ({{ vehicle.year_manufacture }}/{{ vehicle.year_model }}) • {{ vehicle.get_transmission_display }} • {{ vehicle.get_fuel_display }} por R$ {{ vehicle.price }} na {{ site_name }}.{% endblock %}
+{% block og_title %}{{ vehicle }} — R$ {{ vehicle.price }} | {{ site_name }}{% endblock %}
+{% block og_description %}{{ vehicle.year_manufacture }}/{{ vehicle.year_model }} • {{ vehicle.mileage }} km • {{ vehicle.get_transmission_display }} • {{ vehicle.get_fuel_display }}. Fale direto pelo WhatsApp!{% endblock %}
+{% block og_image %}
+    {% if og_image_url %}
+        <meta property="og:image" content="{{ og_image_url }}">
+        <meta property="og:image:alt" content="{{ vehicle }}">
+    {% endif %}
+{% endblock %}
 
 {% block content %}
 <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10">

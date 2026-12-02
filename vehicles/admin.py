@@ -67,14 +67,14 @@ class LeadAdmin(admin.ModelAdmin):
         digits = re.sub(r"\D", "", obj.phone or "")
         if not digits:
             return "-"
-        if not digits.startswith("55") and len(digits) in (10, 11):
+        if len(digits) in (10, 11):
             digits = f"55{digits}"
         veiculo = obj.vehicle_snapshot or (str(obj.vehicle) if obj.vehicle else "um veículo")
         msg = f"Olá, {obj.name}! Aqui é da {settings.SITE_NAME}. Vi seu interesse no {veiculo} em nosso site. Como posso ajudar?"
         url = f"https://wa.me/{digits}?text={quote(msg)}"
         return format_html(
             '<a href="{}" target="_blank" rel="noopener noreferrer" '
-            'style="display:inline-block;padding:4px 10px;background:#059669;color:#fff;'
+            'style="display:inline-block;white-space:nowrap;padding:5px 12px;background:#059669;color:#fff;'
             'border-radius:6px;font-weight:600;font-size:12px;text-decoration:none;">'
             'Chamar no WhatsApp</a>',
             url,
