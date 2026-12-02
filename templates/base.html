@@ -10,12 +10,12 @@
     <!-- Open Graph / WhatsApp Preview -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ site_name }}">
-    <meta property="og:title" content="{% block og_title %}{{ site_name }} | Seminovos &amp; Novos{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ site_name }} | {{ site_subtitle }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}Confira nosso estoque atualizado de seminovos e novos com atendimento direto pelo WhatsApp.{% endblock %}">
     {% block og_image %}{% endblock %}
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f97316'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='26'%3ERM%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f97316'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='26'%3E{{ site_short_name|urlencode }}%3C/text%3E%3C/svg%3E">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +24,19 @@
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
 
     <style>
+        /* Paleta White-Label dinâmica via .env */
+        :root {
+            --brand-accent: {{ brand_accent }};
+            --brand-accent-hover: {{ brand_accent_hover }};
+            --brand-accent-glow: color-mix(in srgb, {{ brand_accent }} 35%, transparent);
+        }
+        .nav-link-active {
+            color: var(--brand-accent);
+        }
+        .nav-link-hover:hover {
+            color: var(--brand-accent);
+        }
+
         /* Controle exato do Header Responsivo (independente do Tailwind compilado) */
         .nav-desktop {
             display: none;
@@ -65,7 +78,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between">
             <span class="hidden sm:flex items-center gap-2 text-slate-400">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                Catálogo Online • Recife, PE
+                Catálogo Online • {{ site_city }}
             </span>
             <div class="flex items-center gap-1.5 ml-auto" role="region" aria-label="Controles de acessibilidade">
                 <span class="text-slate-400 mr-1.5 hidden xs:inline">Acessibilidade:</span>
@@ -86,33 +99,37 @@
     <!-- Header Glassmorphism Profissional -->
     <header class="glass-nav text-white sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4">
-            <!-- Identidade da Loja -->
+            <!-- Identidade da Loja (Logo customizada ou Monograma) -->
             <a href="{% url 'core:home' %}" class="flex items-center gap-2.5 group min-w-0">
-                <span class="bg-brand-accent text-white font-extrabold px-2.5 py-1 rounded-xl text-xs sm:text-sm tracking-wider shadow-lg group-hover:scale-105 transition shrink-0">
-                    {{ site_short_name }}
-                </span>
+                {% if site_logo_url %}
+                    <img src="{{ site_logo_url }}" alt="{{ site_name }}" style="height: 38px; width: auto; object-fit: contain;" class="shrink-0">
+                {% else %}
+                    <span class="bg-brand-accent text-white font-extrabold px-2.5 py-1 rounded-xl text-xs sm:text-sm tracking-wider shadow-lg group-hover:scale-105 transition shrink-0">
+                        {{ site_short_name }}
+                    </span>
+                {% endif %}
                 <div class="leading-none min-w-0">
                     <span class="font-extrabold text-base sm:text-xl tracking-tight block truncate">{{ site_name }}</span>
-                    <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-slate-400 block mt-0.5">Seminovos &amp; Novos</span>
+                    <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-slate-400 block mt-0.5">{{ site_subtitle }}</span>
                 </div>
             </a>
 
             <!-- Navegação Desktop (>= 768px) -->
             <nav aria-label="Navegação principal" class="nav-desktop text-sm font-semibold">
                 <a href="{% url 'core:home' %}"
-                   class="py-1 transition {% if request.resolver_match.url_name == 'home' %}text-orange-400{% else %}text-slate-200 hover:text-orange-400{% endif %}">
+                   class="py-1 transition {% if request.resolver_match.url_name == 'home' %}nav-link-active{% else %}text-slate-200 nav-link-hover{% endif %}">
                     Início
                 </a>
                 <a href="{% url 'vehicles:list' %}"
-                   class="py-1 transition {% if request.resolver_match.app_name == 'vehicles' %}text-orange-400{% else %}text-slate-200 hover:text-orange-400{% endif %}">
+                   class="py-1 transition {% if request.resolver_match.app_name == 'vehicles' %}nav-link-active{% else %}text-slate-200 nav-link-hover{% endif %}">
                     Estoque
                 </a>
                 <a href="{% url 'core:sell_vehicle' %}"
-                   class="py-1 transition {% if request.resolver_match.url_name == 'sell_vehicle' %}text-orange-400{% else %}text-slate-200 hover:text-orange-400{% endif %}">
+                   class="py-1 transition {% if request.resolver_match.url_name == 'sell_vehicle' %}nav-link-active{% else %}text-slate-200 nav-link-hover{% endif %}">
                     Vender
                 </a>
                 <a href="{% url 'core:about' %}"
-                   class="py-1 transition {% if request.resolver_match.url_name == 'about' %}text-orange-400{% else %}text-slate-200 hover:text-orange-400{% endif %}">
+                   class="py-1 transition {% if request.resolver_match.url_name == 'about' %}nav-link-active{% else %}text-slate-200 nav-link-hover{% endif %}">
                     Sobre
                 </a>
             </nav>
@@ -139,19 +156,19 @@
              aria-label="Navegação mobile"
              class="nav-mobile-drawer bg-slate-950 border-t border-white/10 px-4 py-4 space-y-1.5 shadow-2xl">
             <a href="{% url 'core:home' %}"
-               class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if request.resolver_match.url_name == 'home' %}bg-white/10 text-orange-400{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+               class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if request.resolver_match.url_name == 'home' %}bg-white/10 nav-link-active{% else %}text-slate-200 hover:bg-white/10{% endif %}">
                 Início
             </a>
             <a href="{% url 'vehicles:list' %}"
-               class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if request.resolver_match.app_name == 'vehicles' %}bg-white/10 text-orange-400{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+               class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if request.resolver_match.app_name == 'vehicles' %}bg-white/10 nav-link-active{% else %}text-slate-200 hover:bg-white/10{% endif %}">
                 Estoque Completo
             </a>
             <a href="{% url 'core:sell_vehicle' %}"
-               class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if request.resolver_match.url_name == 'sell_vehicle' %}bg-white/10 text-orange-400{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+               class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if request.resolver_match.url_name == 'sell_vehicle' %}bg-white/10 nav-link-active{% else %}text-slate-200 hover:bg-white/10{% endif %}">
                 Avalie seu Usado (Vender)
             </a>
             <a href="{% url 'core:about' %}"
-               class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if request.resolver_match.url_name == 'about' %}bg-white/10 text-orange-400{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+               class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {% if request.resolver_match.url_name == 'about' %}bg-white/10 nav-link-active{% else %}text-slate-200 hover:bg-white/10{% endif %}">
                 Sobre a Loja
             </a>
         </nav>
@@ -166,7 +183,11 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-10">
             <div class="md:col-span-2">
                 <div class="flex items-center gap-2.5 font-extrabold text-xl text-white">
-                    <span class="bg-brand-accent text-white px-2.5 py-1 rounded-lg text-xs">{{ site_short_name }}</span>
+                    {% if site_logo_url %}
+                        <img src="{{ site_logo_url }}" alt="{{ site_name }}" style="height: 32px; width: auto; object-fit: contain;">
+                    {% else %}
+                        <span class="bg-brand-accent text-white px-2.5 py-1 rounded-lg text-xs">{{ site_short_name }}</span>
+                    {% endif %}
                     <span>{{ site_name }}</span>
                 </div>
                 <p class="text-slate-400 mt-4 max-w-md leading-relaxed">
@@ -177,23 +198,25 @@
             <div>
                 <h2 class="text-white font-bold uppercase tracking-widest text-xs mb-4">Acesso Rápido</h2>
                 <ul class="space-y-2.5 text-slate-400">
-                    <li><a href="{% url 'core:home' %}" class="hover:text-orange-400 transition">Página Inicial</a></li>
-                    <li><a href="{% url 'vehicles:list' %}" class="hover:text-orange-400 transition">Catálogo Completo</a></li>
-                    <li><a href="{% url 'core:sell_vehicle' %}" class="hover:text-orange-400 transition">Avalie seu Usado</a></li>
-                    <li><a href="{% url 'core:about' %}" class="hover:text-orange-400 transition">Nossa Estrutura</a></li>
+                    <li><a href="{% url 'core:home' %}" class="nav-link-hover transition">Página Inicial</a></li>
+                    <li><a href="{% url 'vehicles:list' %}" class="nav-link-hover transition">Catálogo Completo</a></li>
+                    <li><a href="{% url 'core:sell_vehicle' %}" class="nav-link-hover transition">Avalie seu Usado</a></li>
+                    <li><a href="{% url 'core:about' %}" class="nav-link-hover transition">Nossa Estrutura</a></li>
                 </ul>
             </div>
 
             <div>
                 <h2 class="text-white font-bold uppercase tracking-widest text-xs mb-4">Atendimento</h2>
-                <p class="text-slate-400">Recife - Pernambuco</p>
-                <p class="text-slate-400 mt-2">Seg a Sex: 08h às 18h</p>
-                <p class="text-slate-400">Sábado: 08h às 13h</p>
+                <p class="text-slate-400">{{ site_city }}</p>
+                <p class="text-slate-400 mt-2">{{ hours_weekdays }}</p>
+                <p class="text-slate-400">{{ hours_saturday }}</p>
             </div>
         </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-10 pt-6 border-t border-white/10 text-xs text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
             <p>&copy; {% now "Y" %} {{ site_name }}. Todos os direitos reservados.</p>
-            <p>Plataforma desenvolvida por Diego Souza Tech</p>
+            {% if developer_credit %}
+                <p>{{ developer_credit }}</p>
+            {% endif %}
         </div>
     </footer>
 

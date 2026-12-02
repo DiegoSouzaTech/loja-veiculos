@@ -30,7 +30,7 @@ CSRF_TRUSTED_ORIGINS = [
 # Configurações de HTTPS e Proxy em Produção (DEBUG=False)
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "True") == "True"
+    SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "False") == "True"
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_BROWSER_XSS_FILTER = True
@@ -39,10 +39,20 @@ if not DEBUG:
 # Endereço do painel administrativo (configurável pelo .env)
 ADMIN_URL = os.environ.get("ADMIN_URL", "gestao/")
 
-# ===== Dados da loja (White-Label) =====
+# ===== Dados da loja (White-Label via .env) =====
 SITE_NAME = os.getenv("SITE_NAME", "Recife Motors")
 SITE_SHORT_NAME = os.getenv("SITE_SHORT_NAME", "RM")
+SITE_SUBTITLE = os.getenv("SITE_SUBTITLE", "Seminovos & Novos")
+SITE_LOGO_URL = os.getenv("SITE_LOGO_URL", "")
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "")
+
+# Identidade visual e informações locais
+BRAND_ACCENT = os.getenv("BRAND_ACCENT", "#f97316")
+BRAND_ACCENT_HOVER = os.getenv("BRAND_ACCENT_HOVER", "#ea580c")
+SITE_CITY = os.getenv("SITE_CITY", "Recife, PE")
+HOURS_WEEKDAYS = os.getenv("HOURS_WEEKDAYS", "Seg a Sex: 08h às 18h")
+HOURS_SATURDAY = os.getenv("HOURS_SATURDAY", "Sábado: 08h às 13h")
+DEVELOPER_CREDIT = os.getenv("DEVELOPER_CREDIT", "Plataforma desenvolvida por Diego Souza Tech")
 
 # ===== Aplicações =====
 INSTALLED_APPS = [
@@ -53,8 +63,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "whitenoise.runserver_nostatic",
     "django.contrib.staticfiles",
-    "cloudinary_storage",
-    "cloudinary",
     "core",
     "vehicles",
 ]
@@ -91,7 +99,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# ===== Banco de dados (PostgreSQL via DATABASE_URL em produção; SQLite local) =====
+# ===== Banco de dados (SQLite local por padrão; DATABASE_URL se configurado) =====
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
@@ -113,7 +121,7 @@ USE_I18N = True
 USE_TZ = True
 USE_THOUSAND_SEPARATOR = True
 
-# ===== Arquivos estáticos (WhiteNoise) e fotos enviadas (Cloudinary em produção) =====
+# ===== Arquivos estáticos (WhiteNoise) e mídia local =====
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
@@ -121,25 +129,13 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-CLOUDINARY_URL = os.environ.get("CLOUDINARY_URL", "")
-
-if CLOUDINARY_URL:
-    STORAGES = {
-        "default": {
-            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-        },
-    }
-else:
-    STORAGES = {
-        "default": {
-            "BACKEND": "django.core.files.storage.FileSystemStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-        },
-    }
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

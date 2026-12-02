@@ -8,7 +8,7 @@
         <span class="text-brand-accent font-extrabold text-xs uppercase tracking-[0.2em]">Quem Somos</span>
         <h1 class="text-3xl sm:text-5xl font-extrabold mt-2 tracking-tight">Sobre a {{ site_name }}</h1>
         <p class="text-slate-300 mt-4 max-w-2xl text-base sm:text-lg leading-relaxed">
-            Transparência e atendimento direto para você fechar negócio com segurança em Recife e região.
+            Transparência e atendimento direto para você fechar negócio com segurança em {{ site_city }} e região.
         </p>
     </div>
 </section>
@@ -41,7 +41,7 @@
     <div class="vehicle-card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div>
             <h2 class="text-xl font-extrabold text-brand-primary">Visite nossa loja</h2>
-            <p class="text-sm text-muted mt-1">Recife - Pernambuco | Segunda a Sábado, das 08h às 18h</p>
+            <p class="text-sm text-muted mt-1">{{ site_city }} | {{ hours_weekdays }} • {{ hours_saturday }}</p>
         </div>
         <a href="{% url 'vehicles:list' %}" class="btn-accent text-sm font-bold px-6 py-3.5">
             Ver Estoque Disponível
