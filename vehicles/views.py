@@ -2,6 +2,7 @@ import re
 import time
 from urllib.parse import quote
 from django.conf import settings
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import number_format
 from .models import Brand, Lead, Vehicle
@@ -18,19 +19,24 @@ def vehicle_list(request):
     brands = Brand.objects.all()
 
     brand_slug = request.GET.get("marca")
-    query = request.GET.get("q")
+    query = (request.GET.get("q") or "").strip()
 
     if brand_slug:
         vehicles = vehicles.filter(brand__slug=brand_slug)
 
     if query:
-        vehicles = vehicles.filter(model__icontains=query)
+        for term in query.split():
+            vehicles = vehicles.filter(
+                Q(brand__name__icontains=term)
+                | Q(model__icontains=term)
+                | Q(version__icontains=term)
+            )
 
     context = {
         "vehicles": vehicles,
         "brands": brands,
         "selected_brand": brand_slug,
-        "query": query or "",
+        "query": query,
     }
     return render(request, "vehicles/vehicle_list.html", context)
 
